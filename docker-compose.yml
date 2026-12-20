@@ -1,0 +1,41 @@
+# Paperless-ngx document archive. LAN only: http://192.168.68.10:3011
+# Images are pinned. To upgrade, bump the tag in a PR (read the release notes first).
+services:
+  broker:
+    image: docker.io/valkey/valkey:9-alpine
+    restart: unless-stopped
+    volumes:
+      - paperless-redis:/data
+    mem_limit: 128m
+
+  webserver:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.2
+    restart: unless-stopped
+    depends_on:
+      - broker
+    ports:
+      - "3011:8000"
+    volumes:
+      - paperless-data:/usr/src/paperless/data     # SQLite DB, search index
+      - paperless-media:/usr/src/paperless/media   # the documents themselves
+      - ./consume:/usr/src/paperless/consume       # drop files here to import them
+      - ./export:/usr/src/paperless/export         # document_exporter output (for backups)
+    env_file: .env
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBENGINE: sqlite
+      PAPERLESS_TIME_ZONE: America/New_York
+      PAPERLESS_OCR_LANGUAGE: eng
+      # Files in consume/ are written as fjb (uid 1000)
+      USERMAP_UID: "1000"
+      USERMAP_GID: "1000"
+      # Keep it light: this box shares 6.7 GB across ~20 containers
+      PAPERLESS_WEBSERVER_WORKERS: "1"
+      PAPERLESS_TASK_WORKERS: "1"
+      PAPERLESS_THREADS_PER_WORKER: "1"
+    mem_limit: 1536m
+
+volumes:
+  paperless-data:
+  paperless-media:
+  paperless-redis:
