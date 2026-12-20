@@ -25,7 +25,7 @@ docker compose up -d                  # pulls images, ~1 min first start
 /home/fjb/docker/auto-deploy.sh paperless --mark-deployed
 sudo systemctl enable --now auto-deploy@paperless.timer
 ```
-Then log in, and delete the `PAPERLESS_ADMIN_*` lines from `.env`. Add Kellie's account in Settings → Users & Groups.
+Then log in, and delete the `PAPERLESS_ADMIN_*` lines from `.env`.
 
 ## Getting documents in
 - **Web UI**: drag and drop, works from iPhone Safari.
