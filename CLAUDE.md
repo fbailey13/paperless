@@ -35,7 +35,7 @@ Then log in, and delete the `PAPERLESS_ADMIN_*` lines from `.env`.
 ## Data & backups
 - `paperless_paperless-data`: SQLite DB + search index. `paperless_paperless-media`: original and archived files.
 - Never `docker compose down -v`.
-- **Backup**: before the nightly restic run, export, then include `/home/fjb/docker/paperless/export` in restic:
+- **Backup**: automatic. The nightly homelab `backup.sh` runs `document_exporter`, and restic reads `/home/fjb/docker/paperless/export`. To export by hand:
   ```bash
   cd /home/fjb/docker/paperless && docker compose exec -T webserver document_exporter ../export --delete
   ```
